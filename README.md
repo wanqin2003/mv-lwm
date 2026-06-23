@@ -107,7 +107,11 @@ python deploy/openloop_eval_multiview.py \
 - [ ] **Scale-up:** retrain on a ~14k-trajectory dataset.
 
 ## Related work
+MV-LWM（Multi-View Latent World Model） 是一个面向真实机器人操作任务的两阶段隐空间世界模型系统。它的核心思路是：不去逐像素地"画出"未来，而是在一个紧凑的语义隐空间里预测世界如何演化，再据此反解出该发什么动作——这让模型把容量集中在与控制真正相关的结构上，更省、更稳、更可调试。
 
+整个项目我从数据到评测搭了一条完整闭环流水线：把多相机的 LeRobot 原始视频转成面向训练的列式 Lance 数据集，并将单视角编码器扩展为三相机共享 ViT 融合架构（各视角分别编码 → 特征拼接 → 投影统一为 192 维隐状态），用极小的参数代价统一了多视角观测。在此之上，第一阶段训练一个动作条件的 JEPA 世界模型，仅用"下一步隐状态预测 + 方差/各向同性正则"两项损失稳定收敛（无 EMA 教师、无像素重建，从根上规避表征坍缩）；第二阶段冻结世界模型，训练一个目标条件逆动力学模型（GC-IDM），把 (当前隐状态, 目标隐状态, 剩余步数) 单次前向映射成可直接下发的动作序列，省去测试时的搜索式规划。
+
+在真实采集的多相机操作数据上（194 条轨迹、约 2.6 万帧、3 路相机），世界模型隐空间预测损失从 0.0294 收敛到 0.0039，GC-IDM 动作 MSE 低至 0.00041；在 19 条完全留出的轨迹、454 个评测步上做开环评测，活动关节维动作 MSE 约 0.0021——验证了隐空间里确实保留了可反解出动作的信息。目前正在把数据规模扩展到上万条轨迹，并沿着 Fast-WAM / MemoryWAM / WALL-WM / ImageWAM 等最新世界-动作模型方向，推进闭环 rollout、长程记忆与子目标、分步训练→联合训练以及真机部署。
 **What this project builds on (current foundations):**
 - **LeWorldModel (LeWM)** — Maes, Le Lidec, Scieur, LeCun, Balestriero, *Stable End-to-End Joint-Embedding Predictive Architecture from Pixels*, arXiv [2603.19312](https://arxiv.org/abs/2603.19312). A JEPA that trains stably end-to-end from raw pixels with just two losses (next-embedding prediction + a Gaussian/isotropy regularizer), avoiding EMA teachers and pixel reconstruction. Used here as the **Stage-1 world-model backbone**, extended to multi-view.
 - **GC-IDM** — Nguyen, Xu, Huang, *Latent Geometry Beyond Search: Amortizing Planning in World Models*, arXiv [2605.08732](https://arxiv.org/abs/2605.08732). A small MLP maps `(current, goal, remaining-horizon)` latents to the next action in a single forward pass, matching/beating test-time planners (CEM/MPPI/iCEM) ~100× faster. Used here as the **Stage-2 controller**.
