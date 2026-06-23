@@ -1,0 +1,56 @@
+# Multi-view model config (shared ViT per view + concat).
+# Only two things differ from the single-view config:
+#   1) pixel_keys lists 3 views -> encode() encodes each then concatenates
+#   2) projector.input_dim 192 -> 576 (= 3 views x 192) to take the concat vector
+# Everything else (ViT / predictor / action_encoder / pred_proj) is identical.
+_target_: jepa.JEPA
+
+# The 3 image columns to encode (order = concat order).
+pixel_keys:
+  - pixels
+  - pixels_left
+  - pixels_right
+
+encoder:
+  _target_: stable_pretraining.backbone.utils.vit_hf
+  size: tiny
+  patch_size: 14
+  image_size: ${img_size}
+  pretrained: false
+  use_mask_token: false
+
+predictor:
+  _target_: module.ARPredictor
+  num_frames: ${history_size}
+  input_dim: ${embed_dim}
+  hidden_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  depth: 6
+  heads: 16
+  mlp_dim: 2048
+  dim_head: 64
+  dropout: 0.1
+  emb_dropout: 0.0
+
+action_encoder:
+  _target_: module.Embedder
+  input_dim: ???
+  emb_dim: ${embed_dim}
+
+projector:
+  _target_: module.MLP
+  input_dim: 576   # = 3 views x embed_dim(192); single-view uses 192 here
+  output_dim: ${embed_dim}
+  hidden_dim: 2048
+  norm_fn:
+    _target_: torch.nn.BatchNorm1d
+    _partial_: true
+
+pred_proj:
+  _target_: module.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 2048
+  norm_fn:
+    _target_: torch.nn.BatchNorm1d
+    _partial_: true

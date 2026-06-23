@@ -1,0 +1,21 @@
+# Core (world-model + training infra)
+stable-worldmodel[train,env]
+stable-pretraining
+
+# Numerics / IO
+numpy
+torch
+torchvision
+pyarrow
+lance
+opencv-python
+pillow
+omegaconf
+hydra-core
+
+# Experiment tracking & plotting
+wandb
+matplotlib
+
+# Note: the GC-IDM model/dataset code is provided by a separate repo.
+# Point GCIDM_ROOT at it:  export GCIDM_ROOT=/path/to/GC-IDM

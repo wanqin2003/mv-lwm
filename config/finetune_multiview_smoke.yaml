@@ -1,0 +1,17 @@
+# Multi-view fine-tuning [smoke test]: a few steps only, to verify training
+# starts and the loss looks sane. Usage: python train.py --config-name finetune_multiview_smoke
+defaults:
+  - finetune_multiview
+  - _self_
+
+output_model_name: lewm_multiview_smoke
+subdir: multiview_smoke
+
+trainer:
+  max_epochs: 2
+  limit_train_batches: 20   # 20 batches per epoch (smoke only, not real training)
+  limit_val_batches: 5
+
+loader:
+  batch_size: 16
+  num_workers: 2

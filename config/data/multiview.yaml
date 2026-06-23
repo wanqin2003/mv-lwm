@@ -1,0 +1,19 @@
+# Multi-view dataset (all episodes).
+# Produced by data/lerobot_to_lance_multiview.py.
+#
+# The dataset has 3 image columns:
+#   pixels(top_head) / pixels_left(hand_left) / pixels_right(hand_right)
+# keys_to_load opens all 3; use together with model=lewm_multiview.
+dataset:
+  num_steps: ${eval:'${num_preds} + ${history_size}'}
+  frameskip: 5
+  name: /path/to/data/mv.lance   # <-- set to your Lance dataset path
+  keys_to_load:
+    - pixels
+    - pixels_left
+    - pixels_right
+    - action
+    - proprio
+  keys_to_cache:
+    - action
+    - proprio

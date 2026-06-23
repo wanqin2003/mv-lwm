@@ -1,0 +1,40 @@
+# Multi-view world-model fine-tuning (top_head + hand_left + hand_right).
+# Usage: python train.py --config-name finetune_multiview
+defaults:
+  - lewm
+  - override /model: lewm_multiview   # 3-view model (projector 576 input + 3 pixel_keys)
+  - override /data: multiview         # 3-view dataset (keys_to_load all 3)
+  - _self_
+
+output_model_name: lewm_multiview
+subdir: multiview
+
+# Reuse a pretrained single-view checkpoint: ViT / predictor / pred_proj load directly.
+# action_encoder dim changes -> retrain; projector input goes 192 -> 576 -> retrain.
+# So both are skipped (skip = not loaded, randomly re-initialized).
+pretrained: /path/to/pretrained_object.pt   # <-- set to your pretrained checkpoint
+pretrained_skip:
+  - action_encoder
+  - projector
+
+seed: 42
+train_split: 0.9
+
+trainer:
+  max_epochs: 30
+  devices: auto
+  accelerator: gpu
+  precision: bf16
+  gradient_clip_val: 1.0
+
+loader:
+  batch_size: 32
+  num_workers: 4
+  persistent_workers: true
+  prefetch_factor: 2
+  pin_memory: true
+
+optimizer:
+  type: AdamW
+  lr: 2.0e-5
+  weight_decay: 1.0e-3

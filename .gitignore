@@ -1,0 +1,28 @@
+# data & weights (proprietary / large — never commit)
+*.lance/
+*.h5
+*.npz
+*.pt
+*.ckpt
+*.mp4
+data/**/*.lance
+ckpt/
+checkpoints/
+outputs/
+wandb/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
+
+# keep results JSON and figures (small, sanitized)
+!results/*.json
+!assets/*.png
